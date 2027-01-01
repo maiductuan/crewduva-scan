@@ -11,6 +11,11 @@ env = dict(line.strip().split("=", 1) for line in open(envfile) if "=" in line)
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
+def fail(message):
+    # Trên GitHub Actions, dòng "::error::" hiện thành chú thích đọc được mà không cần mở log.
+    print("::error::" + message.replace("\n", " ")[:400])
+
+
 def call(path, body=None, headers=None, raw=None):
     data = raw if raw is not None else None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(base + "/api" + path, data=data, headers={"X-Crewduva": "1", **(headers or {})})
@@ -18,7 +23,9 @@ def call(path, body=None, headers=None, raw=None):
         with opener.open(req, timeout=60) as res:
             return json.load(res)
     except urllib.error.HTTPError as e:
-        raise SystemExit(f"{path}: {e.code} {e.read().decode()[:300]}")
+        message = f"{path}: {e.code} {e.read().decode()[:300]}"
+        fail(message)
+        raise SystemExit(message)
 
 
 def upload(name, files):
@@ -53,4 +60,6 @@ rows = [scan(source, p) for p in ("gitleaks", "gosec", "bandit", "trivy-config")
 repo = call("/targets", {"kind": "git", "value": "https://github.com/OWASP/NodeGoat"})["id"]
 rows.append(scan(repo, "gitleaks"))
 bad = [r for r in rows if r["status"] != "done" or not r["found"]]
+for r in bad:
+    fail(f'{r["plugin"]}: {r["status"]}, {r["found"]} findings. {r["error"] or ""}')
 sys.exit(1 if bad else 0)

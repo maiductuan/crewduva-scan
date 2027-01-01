@@ -45,4 +45,6 @@ jobs:
           for _ in $(seq 30); do curl -sf http://127.0.0.1:4200/ >/dev/null && break; sleep 2; done
           python3 scripts/e2e.py http://127.0.0.1:4200 .env
       - if: failure()
-        run: docker compose logs --tail 100
+        run: |
+          docker compose logs --tail 100
+          docker compose logs server | grep -E "ERROR|WARN" | tail -5 | sed "s/^/::error::/"
