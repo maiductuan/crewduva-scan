@@ -1,0 +1,32 @@
+{
+  "id": "trivy-config",
+  "name": "Cấu hình Docker, Kubernetes, Terraform",
+  "license": "Apache-2.0",
+  "target": "source",
+  "mode": "passive",
+  "image": "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "network": "none",
+  "args": [
+    "config",
+    "--cache-dir",
+    "/cache",
+    "--format",
+    "sarif",
+    "--quiet",
+    "--skip-check-update",
+    "--config",
+    "/dev/null",
+    "--ignorefile",
+    "/dev/null",
+    "/src"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [],
+  "output": {
+    "format": "sarif"
+  },
+  "user": "0:0",
+  "cache": "/cache",
+  "category": "config",
+  "workdir": "/tmp"
+}

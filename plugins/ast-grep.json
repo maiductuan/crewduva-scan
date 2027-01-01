@@ -1,0 +1,36 @@
+{
+  "id": "ast-grep",
+  "name": "Lỗi bảo mật: C và C++",
+  "license": "MIT",
+  "category": "sast",
+  "target": "source",
+  "mode": "passive",
+  "image": "python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f",
+  "network": "none",
+  "user": "0:0",
+  "cache": "/cache",
+  "workdir": "/tmp",
+  "prepare": "set -e\nd=/cache/ast-grep-0.51.4\n[ -x \"$d/bin/ast-grep\" ] && exit 0\nrm -rf \"$d.tmp\"\necho \"ast-grep-cli==0.51.4 --hash=sha256:1aca2612eab789613892e9c263457859c4881dc451fba570c2f1129dae019835 --hash=sha256:1764ff4a19db1297a047b89c1718c993b2dd04e09b5502e618f886a77c36a50d\" > /tmp/req.txt\npip install --quiet --no-deps --only-binary=:all: --require-hashes --target \"$d.tmp\" -r /tmp/req.txt >&2\nmv \"$d.tmp\" \"$d\"",
+  "entrypoint": "sh",
+  "args": [
+    "-c",
+    "exec /cache/ast-grep-0.51.4/bin/ast-grep scan --inline-rules \"$(cat)\" --format sarif --no-ignore hidden --no-ignore dot --no-ignore vcs --no-ignore parent --globs '!**/node_modules/**' --globs '!**/vendor/**' --globs '!**/*.min.js' /src"
+  ],
+  "stdinFile": "sast-rules.yml",
+  "timeoutSeconds": 900,
+  "okExitCodes": [
+    1
+  ],
+  "output": {
+    "format": "sarif"
+  },
+  "files": [
+    ".c",
+    ".h",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".hpp",
+    ".hh"
+  ]
+}

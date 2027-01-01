@@ -1,0 +1,23 @@
+{
+  "id": "zap-baseline",
+  "name": "Dò trang và kiểm header, cookie (ZAP, thụ động)",
+  "license": "Apache-2.0",
+  "category": "dast",
+  "target": "url",
+  "mode": "active",
+  "image": "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8",
+  "network": "egress",
+  "user": "1000:1000",
+  "writableRoot": true,
+  "timeoutSeconds": 1800,
+  "okExitCodes": [],
+  "args": [
+    "sh",
+    "-c",
+    "mkdir -p /zap/wrk && zap-baseline.py --autooff -t \"$0\" -I -m 2 -J report.json -z \"-config spider.processform=false -config spider.postform=false -config network.connection.httpProxy.enabled=true -config network.connection.httpProxy.host=crewduva-guard -config network.connection.httpProxy.port=8080\" >&2 && cat /zap/wrk/report.json",
+    "{target}"
+  ],
+  "output": {
+    "format": "zap"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "subfinder",
+  "name": "Tìm tên miền con",
+  "license": "MIT",
+  "target": "domain",
+  "mode": "passive",
+  "image": "projectdiscovery/subfinder:v2.17.0@sha256:2f5ddea311db2a8b848e40f1b669fc655d0eb78b74a74ead93d3850e372b12bf",
+  "network": "egress",
+  "args": [
+    "-d",
+    "{target}",
+    "-oJ",
+    "-silent",
+    "-disable-update-check"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [],
+  "output": {
+    "format": "jsonl",
+    "mapping": {
+      "location": "host",
+      "defaultSeverity": "info",
+      "rule": "source"
+    }
+  },
+  "category": "recon"
+}

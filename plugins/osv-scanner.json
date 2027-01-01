@@ -1,0 +1,29 @@
+{
+  "id": "osv-scanner",
+  "name": "Lỗ hổng theo lockfile (OSV)",
+  "license": "Apache-2.0",
+  "target": "source",
+  "mode": "passive",
+  "image": "ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612",
+  "network": "egress",
+  "args": [
+    "scan",
+    "source",
+    "--config=/dev/null",
+    "--no-resolve",
+    "--format",
+    "sarif",
+    "--no-ignore",
+    "-r",
+    "/src"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [
+    1
+  ],
+  "output": {
+    "format": "sarif"
+  },
+  "category": "sca",
+  "workdir": "/tmp"
+}

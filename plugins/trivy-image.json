@@ -1,0 +1,39 @@
+{
+  "id": "trivy-image",
+  "name": "Lỗ hổng trong container image",
+  "license": "Apache-2.0",
+  "target": "image",
+  "mode": "passive",
+  "image": "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "network": "egress",
+  "args": [
+    "image",
+    "--cache-dir",
+    "/cache",
+    "--format",
+    "sarif",
+    "--quiet",
+    "--scanners",
+    "vuln",
+    "--image-src",
+    "remote",
+    "--skip-db-update",
+    "--skip-java-db-update",
+    "--skip-version-check",
+    "--config",
+    "/dev/null",
+    "--ignorefile",
+    "/dev/null",
+    "{target}"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [],
+  "output": {
+    "format": "sarif"
+  },
+  "user": "0:0",
+  "cache": "/cache",
+  "category": "sca",
+  "guard": "public",
+  "prepare": "trivy image --cache-dir /cache --download-db-only --quiet >&2 && trivy image --cache-dir /cache --download-java-db-only --quiet >&2"
+}

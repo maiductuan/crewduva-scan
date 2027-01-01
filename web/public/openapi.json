@@ -1,0 +1,2089 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Crewduva Scan API",
+  "version": "0.1.0",
+  "license": {
+   "name": "AGPL-3.0-only"
+  },
+  "description": "REST API of Crewduva Scan, a self-hosted security scanner. Requests other than GET need the header `X-Crewduva: 1` (except webhooks). Messages are English unless `X-Lang: vi` or `Accept-Language: vi` is sent."
+ },
+ "paths": {
+  "/api/register": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Create an organisation (only when sign-up is enabled)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "org": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 12
+         }
+        },
+        "required": [
+         "org",
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/login": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Sign in; sets the session cookie",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "format": "password"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/logout": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Sign out",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/me": {
+   "get": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Current user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/password": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Change your password",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string"
+         },
+         "next": {
+          "type": "string",
+          "minLength": 12
+         }
+        },
+        "required": [
+         "current",
+         "next"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/members": {
+   "get": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "List members (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "Add a member (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "admin",
+           "member",
+           "viewer"
+          ]
+         }
+        },
+        "required": [
+         "email",
+         "role"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/members/{id}": {
+   "delete": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "Remove a member (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/tokens": {
+   "get": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "List CI API keys (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "Create a CI API key (admin); shown once",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tokens/{id}": {
+   "delete": {
+    "tags": [
+     "Organisation"
+    ],
+    "summary": "Revoke a CI API key (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/plugins": {
+   "get": {
+    "tags": [
+     "Scanners"
+    ],
+    "summary": "Installed scanners",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/overview": {
+   "get": {
+    "tags": [
+     "Dashboard"
+    ],
+    "summary": "Totals, trend, top CVEs and hotspots",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Asset ID"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sast",
+        "sca",
+        "secrets",
+        "config",
+        "dast",
+        "recon"
+       ]
+      },
+      "description": "Scanner category"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen at or after (RFC 3339)"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen before (RFC 3339)"
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "enum": [
+        7,
+        30,
+        90
+       ]
+      },
+      "description": "Length of the trend chart"
+     }
+    ]
+   }
+  },
+  "/api/targets": {
+   "get": {
+    "tags": [
+     "Assets"
+    ],
+    "summary": "List assets",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Assets"
+    ],
+    "summary": "Add a git repository, image, domain or URL",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "git",
+           "image",
+           "domain",
+           "url"
+          ]
+         },
+         "value": {
+          "type": "string"
+         },
+         "ref": {
+          "type": "string"
+         },
+         "token": {
+          "type": "string",
+          "description": "Read-only git token, stored encrypted"
+         },
+         "provider": {
+          "type": "string",
+          "enum": [
+           "",
+           "github",
+           "gitlab",
+           "gitea"
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "value"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/targets/source": {
+   "post": {
+    "tags": [
+     "Assets"
+    ],
+    "summary": "Upload source code as a .zip",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Asset name"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/zip": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/targets/{id}/verify": {
+   "post": {
+    "tags": [
+     "Assets"
+    ],
+    "summary": "Check the DNS TXT record that proves ownership",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/targets/{id}": {
+   "delete": {
+    "tags": [
+     "Assets"
+    ],
+    "summary": "Delete an asset with its scans and findings (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/targets/{id}/config": {
+   "put": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Save scan settings",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "plugins": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "everyHours": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 720
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/targets/{id}/scan": {
+   "post": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Scan now with the saved settings",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/tasks": {
+   "get": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Recent scan tasks",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Run one scanner on one asset",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "targetId": {
+          "type": "integer"
+         },
+         "plugin": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "targetId",
+         "plugin"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tasks/{id}/cancel": {
+   "post": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Cancel a task",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/import": {
+   "post": {
+    "tags": [
+     "Scans"
+    ],
+    "summary": "Import a SARIF report",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "target": {
+          "type": "string"
+         },
+         "tool": {
+          "type": "string"
+         },
+         "sarif": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "target",
+         "tool",
+         "sarif"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/findings": {
+   "get": {
+    "tags": [
+     "Findings"
+    ],
+    "summary": "List findings, 50 per page",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Asset ID"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sast",
+        "sca",
+        "secrets",
+        "config",
+        "dast",
+        "recon"
+       ]
+      },
+      "description": "Scanner category"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "ignored",
+        "fixed",
+        "suppressed"
+       ]
+      },
+      "description": "open, ignored, fixed or suppressed (hidden by rule)"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search title, file and rule"
+     },
+     {
+      "name": "rule",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Exact rule or CVE ID"
+     },
+     {
+      "name": "plugin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Scanner ID"
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen at or after (RFC 3339)"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen before (RFC 3339)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/findings/summary": {
+   "get": {
+    "tags": [
+     "Findings"
+    ],
+    "summary": "Counts by severity",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Asset ID"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sast",
+        "sca",
+        "secrets",
+        "config",
+        "dast",
+        "recon"
+       ]
+      },
+      "description": "Scanner category"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "ignored",
+        "fixed",
+        "suppressed"
+       ]
+      },
+      "description": "open, ignored, fixed or suppressed (hidden by rule)"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search title, file and rule"
+     },
+     {
+      "name": "rule",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Exact rule or CVE ID"
+     },
+     {
+      "name": "plugin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Scanner ID"
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen at or after (RFC 3339)"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen before (RFC 3339)"
+     }
+    ]
+   }
+  },
+  "/api/findings/groups": {
+   "get": {
+    "tags": [
+     "Findings"
+    ],
+    "summary": "Findings grouped by rule, 50 per page",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Asset ID"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sast",
+        "sca",
+        "secrets",
+        "config",
+        "dast",
+        "recon"
+       ]
+      },
+      "description": "Scanner category"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "ignored",
+        "fixed",
+        "suppressed"
+       ]
+      },
+      "description": "open, ignored, fixed or suppressed (hidden by rule)"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search title, file and rule"
+     },
+     {
+      "name": "rule",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Exact rule or CVE ID"
+     },
+     {
+      "name": "plugin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Scanner ID"
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen at or after (RFC 3339)"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "First seen before (RFC 3339)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/findings/status": {
+   "post": {
+    "tags": [
+     "Findings"
+    ],
+    "summary": "Change the status of up to 500 findings",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "maxItems": 500
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "ignored",
+           "fixed"
+          ]
+         }
+        },
+        "required": [
+         "ids",
+         "status"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/findings/{id}/status": {
+   "post": {
+    "tags": [
+     "Findings"
+    ],
+    "summary": "Change the status of one finding",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "ignored",
+           "fixed"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ignores": {
+   "get": {
+    "tags": [
+     "Ignore rules"
+    ],
+    "summary": "List ignore rules",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Ignore rules"
+    ],
+    "summary": "Hide findings by rule ID and/or path",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "targetId": {
+          "type": "integer",
+          "description": "0 for the whole organisation (admin)"
+         },
+         "plugin": {
+          "type": "string"
+         },
+         "rule": {
+          "type": "string"
+         },
+         "path": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ignores/{id}": {
+   "delete": {
+    "tags": [
+     "Ignore rules"
+    ],
+    "summary": "Remove an ignore rule",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/targets/{id}/hook": {
+   "post": {
+    "tags": [
+     "Automation"
+    ],
+    "summary": "Create the asset's trigger key (admin); shown once",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Automation"
+    ],
+    "summary": "Revoke the trigger key (admin)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/hooks/{id}": {
+   "post": {
+    "tags": [
+     "Automation"
+    ],
+    "summary": "Trigger a scan from GitHub, GitLab or CI",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "triggerKey": []
+     }
+    ],
+    "description": "Authenticate with `Authorization: Bearer <trigger key>`, a GitHub `X-Hub-Signature-256` signature, or a GitLab `X-Gitlab-Token`. `{id}` is the asset ID.",
+    "parameters": [
+     {
+      "name": "pr",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Scan this pull request (with sha)"
+     },
+     {
+      "name": "sha",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Commit SHA of the pull request"
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/hooks/{id}/pulls/{pr}": {
+   "get": {
+    "tags": [
+     "Automation"
+    ],
+    "summary": "Result of a pull request scan, for CI gates",
+    "responses": {
+     "200": {
+      "description": "status is running, done or failed; findings holds counts by severity"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "triggerKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "sha",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Commit SHA"
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "pr",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/targets/{id}/pulls": {
+   "get": {
+    "tags": [
+     "Pull requests"
+    ],
+    "summary": "Scanned pull requests",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Pull requests"
+    ],
+    "summary": "Scan a pull or merge request",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "pr": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "pr"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/targets/{id}/pulls/{pr}": {
+   "get": {
+    "tags": [
+     "Pull requests"
+    ],
+    "summary": "Findings of one pull request",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "pr",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "crewduva_session"
+   },
+   "apiKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "CI API key, for /api/import only"
+   },
+   "triggerKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Per-asset trigger key"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

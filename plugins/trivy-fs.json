@@ -1,0 +1,37 @@
+{
+  "id": "trivy-fs",
+  "name": "Thư viện có lỗ hổng",
+  "license": "Apache-2.0",
+  "target": "source",
+  "mode": "passive",
+  "image": "ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "network": "none",
+  "args": [
+    "fs",
+    "--cache-dir",
+    "/cache",
+    "--format",
+    "sarif",
+    "--quiet",
+    "--scanners",
+    "vuln",
+    "--skip-db-update",
+    "--skip-java-db-update",
+    "--offline-scan",
+    "--config",
+    "/dev/null",
+    "--ignorefile",
+    "/dev/null",
+    "/src"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [],
+  "output": {
+    "format": "sarif"
+  },
+  "user": "0:0",
+  "cache": "/cache",
+  "category": "sca",
+  "workdir": "/tmp",
+  "prepare": "trivy image --cache-dir /cache --download-db-only --quiet >&2 && trivy image --cache-dir /cache --download-java-db-only --quiet >&2"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "sastops",
+  "name": "Lỗi bảo mật: JS/TS, Python, Go, Java, Kotlin, PHP, Ruby, C#",
+  "license": "Apache-2.0",
+  "category": "sast",
+  "target": "source",
+  "mode": "passive",
+  "files": [
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".py",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb",
+    ".cs"
+  ],
+  "image": "node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+  "network": "none",
+  "user": "0:0",
+  "cache": "/cache",
+  "workdir": "/tmp",
+  "prepare": "set -e\nd=/cache/sastops-2.0.2\n[ -f \"$d/node_modules/sastops/dist/bin/sastops.js\" ] && exit 0\nrm -rf \"$d\" \"$d.tmp\"\nmkdir -p \"$d.tmp\"\ncat > \"$d.tmp/package-lock.json\"\necho '{\"dependencies\":{\"sastops\":\"^2.0.2\"}}' > \"$d.tmp/package.json\"\nnpm ci --prefix \"$d.tmp\" --ignore-scripts --no-audit --no-fund >&2\nmv \"$d.tmp\" \"$d\"",
+  "prepareStdinFile": "sastops.lock",
+  "entrypoint": "sh",
+  "args": [
+    "-c",
+    "node /cache/sastops-2.0.2/node_modules/sastops/dist/bin/sastops.js scan /src --security --no-cache --no-color --quiet -f sarif -o /tmp/result.sarif >&2\ncode=$?\ncat /tmp/result.sarif\nexit $code"
+  ],
+  "mask": [
+    ".gitignore",
+    ".sastopsignore",
+    ".deepscanignore",
+    ".sastops.yml",
+    ".sastops.yaml",
+    ".sastops.json",
+    ".sastops.config.js",
+    "sastops.config.yml",
+    "sastops.config.yaml",
+    "sastops.config.json",
+    ".deepscan.yml",
+    ".deepscan.yaml",
+    ".deepscan.json",
+    ".deepscan.config.js",
+    "deepscan.config.yml",
+    "deepscan.config.yaml",
+    "deepscan.config.json"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [
+    1
+  ],
+  "output": {
+    "format": "sarif"
+  }
+}

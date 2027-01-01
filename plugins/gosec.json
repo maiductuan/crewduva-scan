@@ -1,0 +1,30 @@
+{
+  "id": "gosec",
+  "name": "Lỗi bảo mật trong mã Go",
+  "license": "Apache-2.0",
+  "category": "sast",
+  "files": [".go"],
+  "target": "source",
+  "mode": "passive",
+  "image": "ghcr.io/securego/gosec:2.31.0@sha256:14a4b22f6c669e131048604e336c0da7340da9af797acf8918e4a54fb7857305",
+  "network": "none",
+  "user": "0:0",
+  "cache": "/cache",
+  "timeoutSeconds": 1800,
+  "okExitCodes": [
+    1
+  ],
+  "prepare": "export CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org GOPATH=/cache/gopath GOFLAGS=-mod=readonly GOCACHE=/cache/build; d=$(mktemp -d) && cp go.mod \"$d\"/ && { cp go.sum \"$d\"/ 2>/dev/null || true; } && cd \"$d\" && { GOFLAGS=-mod=mod go mod download all || echo \"không tải đủ thư viện\" >&2; }",
+  "entrypoint": "sh",
+  "args": [
+    "-c",
+    "export CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org GOPATH=/cache/gopath GOFLAGS=-mod=readonly GOCACHE=/cache/build; GOPROXY=off exec gosec -fmt sarif ./..."
+  ],
+  "output": {
+    "format": "sarif"
+  },
+  "incompleteOnStderr": [
+    "skipping SSA analysis"
+  ],
+  "prepareSource": true
+}

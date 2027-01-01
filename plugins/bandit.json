@@ -1,0 +1,32 @@
+{
+  "id": "bandit",
+  "name": "Lỗi bảo mật trong mã Python",
+  "license": "Apache-2.0",
+  "category": "sast",
+  "files": [".py"],
+  "target": "source",
+  "mode": "passive",
+  "image": "ghcr.io/pycqa/bandit/bandit:latest@sha256:c2462cf6a5259b8b7129dda9880003afd1a4956bfe472fac0f503bc11e0f59d1",
+  "network": "none",
+  "entrypoint": "sh",
+  "args": [
+    "-c",
+    "exec bandit -r . --ini /dev/null -f json -q"
+  ],
+  "timeoutSeconds": 900,
+  "okExitCodes": [
+    1
+  ],
+  "output": {
+    "format": "json",
+    "mapping": {
+      "records": "results",
+      "rule": "test_id",
+      "title": "issue_text",
+      "severity": "issue_severity",
+      "location": "filename",
+      "line": "line_number",
+      "url": "more_info"
+    }
+  }
+}

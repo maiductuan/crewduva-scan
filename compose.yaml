@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Cài: ./install.sh
+name: ${CREWDUVA_PROJECT:-crewduva}
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: crewduva
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?chạy ./install.sh trước}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, crewduva]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  server:
+    build: .
+    image: crewduva-scan:local
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["${CREWDUVA_BIND:-127.0.0.1}:${CREWDUVA_PORT:-4200}:4200"]
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/crewduva?sslmode=disable
+      CREWDUVA_ADMIN_EMAIL: ${CREWDUVA_ADMIN_EMAIL:-}
+      CREWDUVA_ADMIN_PASSWORD: ${CREWDUVA_ADMIN_PASSWORD:-}
+      CREWDUVA_SOURCE_ROOT: ${PWD}/crewduva-data/sources
+      CREWDUVA_SECURE_COOKIE: ${CREWDUVA_SECURE_COOKIE:-0}
+      CREWDUVA_SIGNUP: ${CREWDUVA_SIGNUP:-}
+      CREWDUVA_WORKERS: ${CREWDUVA_WORKERS:-3}
+      CREWDUVA_PULL: ${CREWDUVA_PULL:-1}
+      CREWDUVA_GIT_PRIVATE_HOSTS: ${CREWDUVA_GIT_PRIVATE_HOSTS:-}
+      CREWDUVA_SECRET_KEY: ${CREWDUVA_SECRET_KEY:-}
+    volumes:
+      # Docker trên máy chủ dựng container quét, nên đường dẫn trong và ngoài phải trùng nhau.
+      - ${PWD}/crewduva-data:${PWD}/crewduva-data
+      # CẢNH BÁO: ai điều khiển được socket này là có quyền root trên máy. Xem README.
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    tmpfs: ["/tmp:size=1g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  db:
